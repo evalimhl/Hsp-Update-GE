@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Hsp Update (Great Eastern)</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hsp Update">
+<meta name="theme-color" content="#2563A8">
+<link rel="apple-touch-icon" sizes="512x512" href="apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f7;color:#1a1a1a;font-size:15px;line-height:1.5}
+.app{max-width:980px;margin:0 auto;padding:14px}
+h1{font-size:19px;font-weight:700;color:#1a1a1a;margin-bottom:3px}
+.subtitle{font-size:12px;color:#555;margin-bottom:14px;line-height:1.5}
+.tabs{display:flex;background:#e8e8ed;border-radius:10px;padding:3px;margin-bottom:16px;gap:3px}
+.tab{flex:1;padding:9px 6px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;background:transparent;color:#666;transition:all 0.2s}
+.tab.active{background:#fff;color:#1a1a1a;box-shadow:0 1px 3px rgba(0,0,0,0.12)}
+.sec{display:none}.sec.active{display:block}
+.shared-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.07)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:600px){.cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:0.4px}
+.field select,.field input{width:100%;padding:9px 10px;border:1.5px solid #ddd;border-radius:9px;font-size:13px;background:#fff;color:#1a1a1a;-webkit-appearance:none;appearance:none;outline:none}
+.field select:focus,.field input:focus{border-color:#007AFF}
+.age-badge{display:inline-flex;align-items:center;background:#E6F1FB;color:#0C447C;font-size:12px;font-weight:600;padding:4px 9px;border-radius:20px;margin-top:3px}
+.col-card{border-radius:13px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,0.07)}
+.col-card.old{background:#FFFBF0;border:1.5px solid #EF9F27}
+.col-card.ren{background:#F4F2FF;border:1.5px solid #534AB7}
+.col-card.new{background:#EDF4FD;border:1.5px solid #378ADD}
+.col-hdr{font-size:12px;font-weight:700;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(0,0,0,0.08)}
+.col-hdr.old{color:#633806}.col-hdr.ren{color:#3C3489}.col-hdr.new{color:#0C447C}
+.ps{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.pt{width:100%;border-collapse:collapse;font-size:12px}
+.pt td{padding:4px 2px;vertical-align:middle}
+.pt td:last-child{text-align:right;font-weight:600;white-space:nowrap;padding-left:6px}
+.pt .lb{color:#555;font-weight:400}
+.pt .sep td{border-top:1px solid rgba(0,0,0,0.08);padding-top:6px}
+.pt .tot td{border-top:1.5px solid rgba(0,0,0,0.15);padding-top:6px;font-weight:700;font-size:12px;color:#1a1a1a}
+.vi{color:#185FA5}.vm{color:#888}.vw{color:#BA7517}.vd{color:#A32D2D}.vs{color:#3B6D11}
+.diff-box{background:#fff;border-radius:13px;padding:13px;margin-top:10px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.07)}
+.diff-box h3{font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:9px}
+.drow{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #f0f0f0;font-size:12px}
+.drow:last-child{border-bottom:none;font-weight:700}
+.drow .lb{color:#555}
+.up{color:#A32D2D}.dn{color:#3B6D11}
+.bill-row{display:flex;justify-content:space-between;padding:4px 0;font-size:12px}
+.bill-row .lb{color:#555}
+.bill-row.tot{border-top:1.5px solid rgba(0,0,0,0.15);padding-top:6px;margin-top:3px}
+.bill-row.tot .lb,.bill-row.tot .amt{font-weight:700;font-size:13px;color:#1a1a1a}
+.cap-warn{font-size:12px;font-weight:700;color:#A32D2D;padding:4px 0 2px}
+.note-box{background:#fff;border-radius:13px;padding:12px;font-size:11px;color:#666;line-height:1.6;box-shadow:0 1px 3px rgba(0,0,0,0.07);margin-top:8px}
+.na{font-size:12px;color:#999;padding:6px 0}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>Great Eastern: Hospital Plan</h1>
+<p class="subtitle">Premium &amp; Out of Pocket Expenses Comparison<br>(Before Nov 2025 vs Current (Renewal) vs Current (New Application/Downgrade))</p>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('prem')">Premium</button>
+  <button class="tab" onclick="switchTab('bill')">Out of Pocket Expenses</button>
+</div>
+
+<div id="sec-prem" class="sec active">
+  <div class="shared-card">
+    <div class="row2">
+      <div class="field">
+        <label>Date of birth</label>
+        <input type="date" id="dob" oninput="onDob()">
+        <div id="age-disp" style="min-height:26px"></div>
+      </div>
+      <div class="field">
+        <label>Total premium till age</label>
+        <select id="till-age" onchange="calc()">
+          <option value="none" selected>None</option>
+          <option value="65">Till 65</option>
+          <option value="70">Till 70</option>
+          <option value="75">Till 75</option>
+          <option value="80">Till 80</option>
+          <option value="85">Till 85</option>
+          <option value="90">Till 90</option>
+          <option value="95">Till 95</option>
+          <option value="100">Till 100</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div class="col-card old">
+      <div class="col-hdr old">Before Nov 2025</div>
+      <div class="ps">
+        <div class="field"><label>GSH plan</label>
+          <select id="og" onchange="updateRiders('old');calc()">
+            <option value="pplus">P Plus</option>
+            <option value="aplus">A Plus</option>
+            <option value="bplus">B Plus</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+        <div class="field"><label>GTC rider</label>
+          <select id="or_" onchange="calc()"><option value="none">None</option></select>
+        </div>
+      </div>
+      <div id="om"><div class="na">Enter date of birth</div></div>
+    </div>
+
+    <div class="col-card ren">
+      <div class="col-hdr ren">Current (Renewal)</div>
+      <div class="ps">
+        <div class="field"><label>GSH plan</label>
+          <select id="gg" onchange="updateRiders('ren');calc()">
+            <option value="pplus">P Plus</option>
+            <option value="pprime">P Prime</option>
+            <option value="aplus">A Plus</option>
+            <option value="bplus" id="gbp">B Plus</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+        <div class="field"><label>GTC rider (renewal)</label>
+          <select id="gr" onchange="calc()"><option value="none">None</option></select>
+        </div>
+      </div>
+      <div id="gm"><div class="na">Enter date of birth</div></div>
+    </div>
+
+    <div class="col-card new">
+      <div class="col-hdr new">Current (New Application / Downgrade)</div>
+      <div class="ps">
+        <div class="field"><label>GSH plan</label>
+          <select id="ng" onchange="updateRiders('new');calc()">
+            <option value="pplus">P Plus</option>
+            <option value="pprime">P Prime</option>
+            <option value="aplus">A Plus</option>
+            <option value="bplus" id="nbp">B Plus</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+        <div class="field"><label>GTC2 rider</label>
+          <select id="nr" onchange="calc()"><option value="none">None</option></select>
+        </div>
+      </div>
+      <div id="nm"><div class="na">Enter date of birth</div></div>
+    </div>
+  </div>
+
+  <div class="diff-box" id="diff-wrap" style="display:none">
+    <h3>Differences</h3>
+    <div id="db"></div>
+  </div>
+  <div class="note-box" id="pn" style="display:none"></div>
+</div>
+
+<div id="sec-bill" class="sec">
+  <div class="shared-card">
+    <div class="row2">
+      <div class="field">
+        <label>Hospital bill (S$)</label>
+        <input type="number" id="bv" value="30000" oninput="calcBill()">
+      </div>
+      <div class="field">
+        <label>Hospital type</label>
+        <select id="bh" onchange="calcBill()">
+          <option value="priv_panel">Private (Partnering MI / Panel)</option>
+          <option value="priv_nonpanel_partnering">Private (Partnering MI / Non-Panel)</option>
+          <option value="priv_nonpartnering">Private (Non Partnering MI)</option>
+          <option value="restructured_a">Restructured, Class A</option>
+          <option value="restructured_b1">Restructured, Class B1</option>
+          <option value="restructured_b2">Restructured, Class B2</option>
+          <option value="restructured_c">Restructured, Class C</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div class="col-card old">
+      <div class="col-hdr old">Before Nov 2025</div>
+      <div class="ps">
+        <div class="field"><label>GSH plan</label>
+          <select id="bog" onchange="updateBillRiders('bold');calcBill()">
+            <option value="pplus">P Plus</option>
+            <option value="aplus">A Plus</option>
+            <option value="bplus">B Plus</option>
+          </select>
+        </div>
+        <div class="field"><label>GTC rider</label>
+          <select id="bor" onchange="calcBill()"><option value="none">None</option></select>
+        </div>
+      </div>
+      <div id="bo"><div class="na">Enter bill amount</div></div>
+    </div>
+
+    <div class="col-card ren">
+      <div class="col-hdr ren">Current (Renewal)</div>
+      <div class="ps">
+        <div class="field"><label>GSH plan</label>
+          <select id="bgg" onchange="updateBillRiders('bren');calcBill()">
+            <option value="pplus">P Plus</option>
+            <option value="pprime">P Prime</option>
+            <option value="aplus">A Plus</option>
+            <option value="bplus">B Plus</option>
+          </select>
+        </div>
+        <div class="field"><label>GTC rider (renewal)</label>
+          <select id="bgr" onchange="calcBill()"><option value="none">None</option></select>
+        </div>
+      </div>
+      <div id="bgt"><div class="na">Enter bill amount</div></div>
+    </div>
+
+    <div class="col-card new">
+      <div class="col-hdr new">Current (New Application / Downgrade)</div>
+      <div class="ps">
+        <div class="field"><label>GSH plan</label>
+          <select id="bng" onchange="updateBillRiders('bnew');calcBill()">
+            <option value="pplus">P Plus</option>
+            <option value="pprime">P Prime</option>
+            <option value="aplus">A Plus</option>
+            <option value="bplus">B Plus</option>
+          </select>
+        </div>
+        <div class="field"><label>GTC2 rider</label>
+          <select id="bnr" onchange="calcBill()"><option value="none">None</option></select>
+        </div>
+      </div>
+      <div id="bn"><div class="na">Enter bill amount</div></div>
+    </div>
+  </div>
+  <div class="note-box" id="bnt" style="display:none"></div>
+</div>
+</div>
+
+<script>
+const GSH={
+  pplus:{b:[231.16,227.86,223.48,220.20,216.91,212.53,209.24,205.96,202.67,229.05,229.05,229.05,229.05,229.05,229.05,229.05,229.05,229.05,253.88,253.88,253.88,253.88,253.88,253.88,253.88,295.78,295.78,295.78,295.78,295.78,409.28,409.28,409.28,409.28,409.28,440.93,440.93,440.93,440.93,440.93,838.57,838.57,838.57,838.57,838.57,879.83,879.83,879.83,879.83,879.83,1365.24,1441.08,1506.15,1569.86,1636.30,1748.81,1748.81,1948.09,1948.09,1948.09,2567.63,2567.63,2585.25,2585.25,2585.25,3600.64,3600.64,3890.74,3890.74,3890.74,4377.56,4748.79,5120.01,5426.76,5964.92,6234.68,6775.57,7171.31,7522.54,8184.01,8553.47,8854.15,9191.78,9203.87,9215.95,9252.49,9252.49,9252.49,9345.01,9345.01,9438.46,9438.46,9438.46,9721.61,9721.61,10207.70,10207.70,10207.70,10411.84,10411.84],n:[344.44,344.44,344.44,312.83,312.83,312.83,312.83,312.83,312.83,312.83,312.83,312.83,312.83,312.83,312.83,312.83,312.83,312.83,312.83,312.83,391.31,391.31,391.31,391.31,391.31,456.71,456.71,456.71,456.71,456.71,631.11,631.11,631.11,631.11,631.11,680.16,680.16,680.16,680.16,680.16,1293.83,1293.83,1293.83,1293.83,1293.83,1357.05,1357.05,1357.05,1357.05,1357.05,2106.97,2106.97,2106.97,2106.97,2106.97,2698.84,2698.84,2698.84,2698.84,2698.84,3962.15,3962.15,3962.15,3989.40,3989.40,5555.73,5555.73,5555.73,6003.72,6003.72,6754.73,6754.73,6754.73,8373.38,8373.38,9620.34,9620.34,9620.34,11607.41,11607.41,12414.01,12414.01,12414.01,13120.33,13120.33,13186.82,13186.82,13186.82,13329.61,13329.61,13473.49,13473.49,13473.49,13590.12,13590.12,13711.11,13711.11,13711.11,13799.40,13799.40]},
+  pprime:{b:null,n:[192.93,192.93,192.93,174.40,174.40,174.40,174.40,174.40,174.40,174.40,174.40,174.40,174.40,174.40,174.40,174.40,174.40,174.40,174.40,174.40,219.09,219.09,219.09,219.09,219.09,255.06,255.06,255.06,255.06,255.06,352.07,352.07,352.07,352.07,352.07,379.32,379.32,379.32,379.32,379.32,721.58,721.58,721.58,721.58,721.58,757.55,757.55,757.55,757.55,757.55,1176.11,1176.11,1176.11,1176.11,1176.11,1506.38,1506.38,1506.38,1506.38,1506.38,2210.52,2210.52,2210.52,2225.78,2225.78,3099.96,3099.96,3099.96,3350.66,3350.66,3769.22,3769.22,3769.22,4672.83,4672.83,5368.25,5368.25,5368.25,6477.87,6477.87,6928.04,6928.04,6928.04,7321.53,7321.53,7358.59,7358.59,7358.59,7438.16,7438.16,7518.82,7518.82,7518.82,7584.22,7584.22,7651.80,7651.80,7651.80,7700.85,7700.85]},
+  aplus:{b:[75.38,75.38,75.38,74.36,74.36,73.35,73.35,73.35,71.31,71.31,71.31,71.31,73.35,73.35,74.36,75.38,75.38,76.40,84.55,84.55,84.55,84.55,84.55,85.57,85.57,88.63,92.70,95.76,99.83,103.91,107.99,112.05,116.13,122.24,125.30,128.36,130.40,133.45,135.49,137.53,198.64,214.95,232.26,235.32,237.36,239.40,242.45,243.46,244.49,246.53,292.36,310.70,331.08,353.49,375.90,401.36,429.89,460.45,493.05,527.68,565.37,607.14,655.01,730.40,813.94,907.65,1012.58,1120.56,1224.46,1337.54,1461.82,1557.58,1660.46,1769.46,1886.62,2010.90,2142.31,2283.91,2435.69,2601.74,2692.40,2787.14,2883.91,2983.74,3087.65,3195.64,3307.69,3422.81,3541.99,3665.26,3793.60,3926.04,4062.54,4204.14,4350.83,4502.62,4660.51,4822.49,4990.57,5164.77],n:[87.20,87.20,87.20,85.02,85.02,85.02,85.02,85.02,85.02,85.02,85.02,85.02,85.02,85.02,85.02,85.02,85.02,85.02,85.02,85.02,103.55,103.55,103.55,103.55,103.55,103.55,103.55,103.55,103.55,103.55,134.07,134.07,134.07,134.07,134.07,152.60,152.60,152.60,152.60,152.60,258.33,258.33,258.33,258.33,258.33,280.13,280.13,280.13,280.13,280.13,384.77,384.77,384.77,384.77,384.77,536.28,536.28,536.28,536.28,536.28,694.33,694.33,694.33,882.90,882.90,1159.76,1159.76,1159.76,1464.96,1464.96,1660.07,1660.07,1660.07,2097.16,2097.16,2461.22,2461.22,2461.22,2871.06,2871.06,2968.07,2968.07,2968.07,3272.18,3272.18,3664.58,3664.58,3664.58,3804.10,3804.10,4062.43,4062.43,4062.43,4351.28,4351.28,4822.16,4822.16,4822.16,5164.42,5164.42]},
+  bplus:{b:[50.94,50.94,50.94,49.91,49.91,49.91,49.91,48.90,48.90,48.90,48.90,49.91,50.94,51.95,52.97,53.99,55.01,56.03,57.05,58.06,59.09,60.10,60.10,60.10,60.10,60.10,62.14,76.40,76.40,77.42,78.44,79.46,80.47,81.50,81.50,82.51,86.59,91.68,95.76,100.85,142.62,143.64,143.64,143.64,144.65,146.69,148.73,149.74,155.86,158.91,229.21,246.53,252.64,258.74,264.86,283.19,291.35,296.44,301.54,317.83,352.46,392.19,434.99,484.90,536.85,595.94,662.15,735.50,816.99,905.62,967.76,1033.97,1104.26,1180.67,1261.14,1347.73,1439.41,1537.21,1643.15,1759.28,1812.26,1867.26,1923.29,1980.33,2040.44,2101.56,2164.72,2229.91,2297.15,2365.40,2436.71,2510.05,2585.44,2662.86,2743.33,2825.85,2910.40,2998.01,3084.60,3181.37],n:[61.04,61.04,61.04,61.04,61.04,61.04,61.04,61.04,61.04,61.04,61.04,61.04,61.04,61.04,61.04,61.04,61.04,61.04,61.04,61.04,77.39,77.39,77.39,77.39,77.39,77.39,77.39,77.39,77.39,77.39,92.65,92.65,92.65,92.65,92.65,104.64,104.64,104.64,104.64,104.64,165.68,165.68,165.68,165.68,165.68,175.49,175.49,175.49,175.49,175.49,289.94,289.94,289.94,289.94,289.94,344.44,344.44,344.44,344.44,344.44,455.62,455.62,455.62,587.51,587.51,758.64,758.64,758.64,989.72,989.72,1189.19,1189.19,1189.19,1400.65,1400.65,1644.81,1644.81,1644.81,1935.84,1935.84,2140.76,2140.76,2140.76,2307.53,2307.53,2469.94,2469.94,2469.94,2675.95,2675.95,2863.43,2863.43,2863.43,3108.68,3108.68,3348.48,3348.48,3348.48,3602.45,3602.45]},
+  std:{b:null,n:[30.56,30.56,30.56,30.56,30.56,30.56,30.56,30.56,30.56,30.56,30.56,30.56,30.56,30.56,30.56,30.56,30.56,30.56,35.65,35.65,35.65,35.65,35.65,35.65,35.65,35.65,35.65,35.65,35.65,35.65,53.99,53.99,53.99,53.99,53.99,53.99,53.99,53.99,53.99,53.99,85.57,85.57,85.57,85.57,85.57,85.57,85.57,85.57,85.57,85.57,115.11,115.11,115.11,115.11,115.11,115.11,115.11,115.11,115.11,115.11,235.32,235.32,235.32,235.32,235.32,373.86,373.86,373.86,373.86,373.86,597.97,597.97,597.97,681.50,681.50,732.44,732.44,732.44,782.36,782.36,818.01,818.01,818.01,1023.78,1023.78,1276.42,1276.42,1276.42,1330.41,1330.41,1436.36,1436.36,1436.36,1510.72,1510.72,1815.31,1815.31,1815.31,1897.82,1897.82]}
+};
+const GTC={
+  psig:{b:[1256.82,1256.82,1244.31,1244.31,1203.19,1195.36,1187.53,1147.80,1102.42,1060.82,1009.78,1015.43,1017.32,1017.32,1017.32,1024.88,1024.88,1024.88,1024.88,1024.88,1130.79,1132.67,1136.46,1136.46,1136.46,1136.46,1140.65,1142.10,1143.55,1151.96,1160.35,1177.57,1193.06,1210.27,1225.78,1290.80,1306.89,1324.76,1342.64,1358.73,1793.16,1818.20,1995.19,2023.80,2052.40,2170.81,2170.81,2170.81,2170.81,2170.81,2849.65,2866.68,2930.98,3152.20,3229.74,3916.15,3942.64,3955.86,4364.31,4528.82,5559.37,5812.76,6066.16,6319.54,6459.45,7279.31,7772.20,8265.11,8325.83,8388.35,9152.71,9542.30,9939.82,10426.08,10860.60,10995.45,11130.32,11543.53,11717.60,12098.53,12348.21,12597.89,12700.43,12804.66,13280.32,13757.67,14233.37,14581.31,14929.23,15048.56,15164.56,15280.52,15512.48,15741.08,15899.08,16057.08,16215.08,16453.77,16687.39,16924.40],n:[1686.23,1686.23,1686.23,1452.97,1452.97,1452.97,1452.97,1452.97,1452.97,1452.97,1452.97,1452.97,1452.97,1452.97,1452.97,1452.97,1452.97,1452.97,1452.97,1452.97,1529.27,1529.27,1529.27,1529.27,1529.27,1541.26,1541.26,1541.26,1541.26,1541.26,1612.11,1612.11,1612.11,1612.11,1612.11,1784.33,1784.33,1784.33,1784.33,1784.33,2599.65,2599.65,2599.65,2599.65,2599.65,2925.56,2925.56,2925.56,2925.56,2925.56,4025.37,4025.37,4025.37,4025.37,4025.37,5548.10,5548.10,5548.10,5548.10,5548.10,7814.21,7814.21,7814.21,8608.82,8608.82,10405.14,10405.14,10405.14,11259.70,11259.70,12782.43,12782.43,12782.43,14290.99,14290.99,15118.30,15118.30,15118.30,15979.40,15979.40,16877.56,16877.56,16877.56,17398.58,17398.58,18700.04,18700.04,18700.04,20198.79,20198.79,20644.60,20644.60,20644.60,21319.31,21319.31,21888.29,21888.29,21888.29,22648.02,22648.02]},
+  popt:{b:[381.59,376.45,371.31,368.37,362.56,356.83,351.21,330.05,324.94,323.65,306.29,306.29,306.29,306.29,306.29,306.29,308.31,312.14,314.70,318.54,321.10,321.10,321.10,322.38,322.38,327.49,336.44,345.41,355.63,362.03,370.69,379.34,389.13,400.14,409.92,430.42,448.61,466.80,476.00,494.35,510.27,532.28,556.76,580.01,606.93,694.46,713.10,731.75,766.28,768.84,844.31,890.38,944.10,999.12,1059.24,1121.93,1188.45,1262.63,1338.13,1420.00,1506.97,1597.81,1689.93,1785.87,1889.48,1994.38,2103.12,2210.57,2319.32,2431.90,2545.75,2667.28,2791.37,2912.91,3036.99,3178.99,3324.83,3475.78,3625.46,3773.85,3920.97,4080.88,4226.71,4372.56,4461.63,4550.70,4677.41,4800.37,4917.06,5022.45,5115.29,5201.87,5279.67,5351.17,5410.15,5457.82,5497.97,5524.32,5540.62,5642.86],n:[391.31,391.31,391.31,391.31,391.31,356.43,356.43,356.43,356.43,356.43,356.43,356.43,356.43,356.43,356.43,356.43,356.43,356.43,356.43,356.43,361.88,361.88,361.88,361.88,361.88,361.88,361.88,361.88,361.88,361.88,409.84,409.84,409.84,409.84,409.84,494.86,494.86,494.86,494.86,494.86,607.13,607.13,607.13,607.13,607.13,770.63,770.63,770.63,770.63,770.63,1059.48,1059.48,1059.48,1059.48,1059.48,1420.27,1420.27,1420.27,1420.27,1420.27,1689.50,1689.50,1689.50,1927.12,1927.12,2210.52,2210.52,2210.52,2487.38,2487.38,2791.49,2791.49,2791.49,3118.49,3118.49,3477.10,3477.10,3477.10,3857.51,3857.51,4264.08,4264.08,4264.08,4633.59,4633.59,4886.47,4886.47,4886.47,5229.82,5229.82,5458.72,5458.72,5458.72,5649.47,5649.47,5768.28,5768.28,5768.28,5871.83,5871.83]},
+  pprime:{n:[503.58,503.58,503.58,464.34,464.34,464.34,464.34,464.34,464.34,464.34,464.34,464.34,464.34,464.34,464.34,464.34,464.34,464.34,464.34,464.34,446.90,446.90,446.90,446.90,446.90,468.70,468.70,468.70,468.70,468.70,547.18,547.18,547.18,547.18,547.18,586.42,586.42,586.42,586.42,586.42,878.54,878.54,878.54,878.54,878.54,1034.41,1034.41,1034.41,1034.41,1034.41,1621.92,1621.92,1621.92,1621.92,1621.92,2133.13,2133.13,2133.13,2133.13,2133.13,2782.77,2782.77,2782.77,3001.86,3001.86,3761.59,3761.59,3761.59,4151.81,4151.81,4665.20,4665.20,4665.20,5481.61,5481.61,6204.28,6204.28,6204.28,7187.46,7187.46,7808.76,7808.76,7808.76,8364.66,8364.66,8611.00,8611.00,8611.00,8959.80,8959.80,9209.41,9209.41,9209.41,9416.51,9416.51,9560.39,9560.39,9560.39,9680.29,9680.29]},
+  a:{b:[214.95,214.95,214.95,151.78,150.77,149.74,147.71,146.69,144.65,143.64,142.62,141.60,139.56,139.56,140.58,140.58,140.58,142.62,143.64,144.65,146.69,147.71,148.73,149.74,150.77,154.85,159.94,165.03,171.14,176.23,182.35,188.46,196.60,206.79,214.95,224.11,234.30,235.32,236.33,238.37,280.14,292.36,305.60,318.85,332.09,347.37,364.69,383.03,402.38,405.44,445.17,469.62,501.19,533.79,569.45,607.14,646.87,691.69,736.51,787.45,839.40,894.41,950.44,1011.56,1074.72,1139.91,1207.15,1275.40,1345.69,1414.96,1487.29,1564.71,1642.13,1721.59,1799.01,1872.36,1948.76,2026.18,2102.58,2177.96,2253.35,2334.85,2409.21,2481.54,2550.81,2614.99,2680.18,2743.33,2803.44,2856.41,2905.31,2949.11,2989.86,3027.55,3059.13,3085.62,3108.03,3123.31,3134.51,3134.51],n:[236.53,236.53,236.53,153.69,153.69,153.69,153.69,153.69,153.69,153.69,153.69,153.69,153.69,153.69,153.69,153.69,153.69,153.69,153.69,153.69,176.58,176.58,176.58,176.58,176.58,176.58,176.58,176.58,176.58,176.58,218.00,218.00,218.00,218.00,218.00,256.15,256.15,256.15,256.15,256.15,335.72,335.72,335.72,335.72,335.72,419.65,419.65,419.65,419.65,419.65,568.98,568.98,568.98,568.98,568.98,786.98,786.98,786.98,786.98,786.98,981.00,981.00,981.00,1145.59,1145.59,1323.26,1323.26,1323.26,1515.10,1515.10,1710.21,1710.21,1710.21,1933.66,1933.66,2130.95,2130.95,2130.95,2342.41,2342.41,2547.33,2547.33,2547.33,2772.96,2772.96,2938.64,2938.64,2938.64,2944.09,2944.09,2989.87,2989.87,2989.87,3059.63,3059.63,3122.85,3122.85,3122.85,3134.84,3134.84]},
+  b:{b:[147.71,147.71,147.71,126.32,124.28,123.26,101.87,100.85,99.83,99.83,98.81,97.79,97.79,97.79,97.79,97.79,97.79,98.81,99.83,100.85,101.87,101.87,102.89,103.91,103.91,106.96,110.01,114.09,117.15,122.24,125.30,130.40,135.49,141.60,147.71,154.85,161.97,161.97,162.99,164.01,193.55,201.70,210.87,220.04,229.21,239.40,251.62,263.85,278.10,280.14,306.63,323.95,345.33,368.77,392.19,418.68,446.19,475.73,509.35,541.95,578.62,616.31,655.01,696.78,740.59,785.41,831.26,879.13,927.01,974.89,1024.81,1078.79,1131.77,1185.76,1239.74,1290.68,1342.64,1395.60,1448.58,1500.54,1552.49,1608.51,1659.45,1709.36,1757.24,1801.05,1846.89,1887.64,1931.44,1968.11,2001.73,2031.27,2059.79,2085.26,2105.64,2126.01,2140.27,2152.50,2159.63,2159.63],n:[150.42,150.42,150.42,150.42,150.42,123.17,123.17,123.17,123.17,123.17,123.17,123.17,123.17,123.17,123.17,123.17,123.17,123.17,123.17,123.17,128.62,128.62,128.62,128.62,128.62,128.62,128.62,128.62,128.62,128.62,149.33,149.33,149.33,149.33,149.33,177.67,177.67,177.67,177.67,177.67,232.17,232.17,232.17,232.17,232.17,289.94,289.94,289.94,289.94,289.94,392.40,392.40,392.40,392.40,392.40,541.73,541.73,541.73,541.73,541.73,680.16,680.16,680.16,791.34,791.34,914.51,914.51,914.51,1046.40,1046.40,1180.47,1180.47,1180.47,1331.98,1331.98,1470.41,1470.41,1470.41,1615.38,1615.38,1759.26,1759.26,1759.26,1905.32,1905.32,2016.50,2016.50,2016.50,2129.86,2129.86,2234.50,2234.50,2234.50,2305.35,2305.35,2353.31,2353.31,2353.31,2375.11,2375.11]}
+};
+const GTC2={
+  p:[977.73,977.73,977.73,842.57,842.57,842.57,842.57,842.57,842.57,842.57,842.57,842.57,842.57,842.57,842.57,842.57,842.57,842.57,842.57,842.57,887.26,887.26,887.26,887.26,887.26,893.80,893.80,893.80,893.80,893.80,935.22,935.22,935.22,935.22,935.22,1034.41,1034.41,1034.41,1034.41,1034.41,1507.47,1507.47,1507.47,1507.47,1507.47,1697.13,1697.13,1697.13,1697.13,1697.13,2334.78,2334.78,2334.78,2334.78,2334.78,3217.68,3217.68,3217.68,3217.68,3217.68,4532.22,4532.22,4532.22,4993.29,4993.29,6035.33,6035.33,6035.33,6530.19,6530.19,7414.18,7414.18,7414.18,8288.36,8288.36,8769.05,8769.05,8769.05,9268.27,9268.27,9789.29,9789.29,9789.29,10091.22,10091.22,10845.50,10845.50,10845.50,11715.32,11715.32,11973.65,11973.65,11973.65,12364.96,12364.96,12695.23,12695.23,12695.23,13135.59,13135.59],
+  pprime:[422.92,422.92,422.92,371.69,371.69,371.69,371.69,371.69,371.69,371.69,371.69,371.69,371.69,371.69,371.69,371.69,371.69,371.69,371.69,371.69,357.52,357.52,357.52,357.52,357.52,374.96,374.96,374.96,374.96,374.96,438.18,438.18,438.18,438.18,438.18,468.70,468.70,468.70,468.70,468.70,703.05,703.05,703.05,703.05,703.05,827.31,827.31,827.31,827.31,827.31,1297.10,1297.10,1297.10,1297.10,1297.10,1706.94,1706.94,1706.94,1706.94,1706.94,2225.78,2225.78,2225.78,2401.27,2401.27,3009.49,3009.49,3009.49,3321.23,3321.23,3732.16,3732.16,3732.16,4385.07,4385.07,4963.86,4963.86,4963.86,5749.75,5749.75,6246.79,6246.79,6246.79,6691.51,6691.51,6888.80,6888.80,6888.80,7167.84,7167.84,7220.16,7220.16,7220.16,7382.57,7382.57,7494.84,7494.84,7494.84,7589.67,7589.67],
+  a:[118.81,118.81,118.81,77.39,77.39,77.39,77.39,77.39,77.39,77.39,77.39,77.39,77.39,77.39,77.39,77.39,77.39,77.39,77.39,77.39,88.29,88.29,88.29,88.29,88.29,88.29,88.29,88.29,88.29,88.29,109.00,109.00,109.00,109.00,109.00,128.62,128.62,128.62,128.62,128.62,167.86,167.86,167.86,167.86,167.86,210.37,210.37,210.37,210.37,210.37,284.49,284.49,284.49,284.49,284.49,393.49,393.49,393.49,393.49,393.49,490.50,490.50,490.50,573.34,573.34,661.63,661.63,661.63,757.55,757.55,855.65,855.65,855.65,966.83,966.83,1066.02,1066.02,1066.02,1171.75,1171.75,1274.21,1274.21,1274.21,1386.48,1386.48,1469.32,1469.32,1469.32,1472.59,1472.59,1495.48,1495.48,1495.48,1530.36,1530.36,1561.97,1561.97,1561.97,1567.42,1567.42],
+  b:[75.21,75.21,75.21,75.21,75.21,62.13,62.13,62.13,62.13,62.13,62.13,62.13,62.13,62.13,62.13,62.13,62.13,62.13,62.13,62.13,64.31,64.31,64.31,64.31,64.31,64.31,64.31,64.31,64.31,64.31,75.21,75.21,75.21,75.21,75.21,89.38,89.38,89.38,89.38,89.38,116.63,116.63,116.63,116.63,116.63,144.97,144.97,144.97,144.97,144.97,196.20,196.20,196.20,196.20,196.20,271.41,271.41,271.41,271.41,271.41,340.08,340.08,340.08,395.67,395.67,457.80,457.80,457.80,523.20,523.20,590.78,590.78,590.78,665.99,665.99,735.75,735.75,735.75,807.69,807.69,879.63,879.63,879.63,952.66,952.66,1008.25,1008.25,1008.25,1064.93,1064.93,1117.25,1117.25,1117.25,1153.22,1153.22,1177.20,1177.20,1177.20,1188.10,1188.10]
+};
+const MSHL=[200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,295,295,295,295,295,295,295,295,295,295,503,503,503,503,503,503,503,503,503,503,503,503,637,637,637,637,637,637,637,637,637,637,903,903,903,903,903,903,903,903,903,903,1131,1131,1131,1131,1131,1326,1326,1326,1326,1326,1643,1643,1643,1816,1816,2027,2027,2027,2187,2187,2303,2303,2303,2616,2616,2785,2785,2785,2785,2785,2826,2826,2826,2826,2826,2826,2826,2826,2826,2826];
+const AWL=[300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,300,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900,900];
+const S=n=>'S$'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const P=n=>(n>=0?'+':'')+Math.round(n)+'%';
+const GN={pplus:'GSH P Plus',pprime:'GSH P Prime',aplus:'GSH A Plus',bplus:'GSH B Plus',std:'GSH Standard',none:'None'};
+const GTCN={psig:'GTC P Sig',popt:'GTC P Opt',pprime:'GTC P Prime',a:'GTC A',b:'GTC B',none:''};
+const GTC2N={p:'GTC2 P',pprime:'GTC2 P Prime',a:'GTC2 A',b:'GTC2 B',none:''};
+
+function anb(d){const t=new Date(),b=new Date(d);if(isNaN(b))return null;let a=t.getFullYear()-b.getFullYear();const nx=new Date(t.getFullYear(),b.getMonth(),b.getDate());return(a+(nx>t?0:1))<1?null:(a+(nx>t?0:1));}
+function ix(a){return Math.min(Math.max(a,1),101)-1;}
+function gV(plan,era,i){if(!GSH[plan])return null;return(era==='b'?GSH[plan].b:GSH[plan].n)?.[i]??null;}
+function gtcV(plan,era,i){if(plan==='none')return 0;const arr=era==='b'?GTC[plan]?.b:GTC[plan]?.n;return arr?.[i]??0;}
+function gtc2V(plan,i){if(plan==='none')return 0;return GTC2[plan]?.[i]??0;}
+
+function buildRiders(col,gsh,selId){
+  const sel=document.getElementById(selId),cur=sel.value;sel.innerHTML='';
+  const add=(v,t)=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o);};
+  add('none','None');
+  if(col==='old'){
+    if(gsh==='pplus'){add('psig','GTC P Signature');add('popt','GTC P Optimum');}
+    else if(gsh==='aplus') add('a','GTC A');
+    else if(gsh==='bplus') add('b','GTC B');
+  } else if(col==='ren'){
+    if(gsh==='pplus'){add('psig','GTC P Signature');add('popt','GTC P Optimum');}
+    else if(gsh==='pprime') add('pprime','GTC P Prime');
+    else if(gsh==='aplus') add('a','GTC A');
+    else if(gsh==='bplus') add('b','GTC B');
+  } else {
+    if(gsh==='pplus') add('p','GTC2 P');
+    else if(gsh==='pprime') add('pprime','GTC2 P Prime');
+    else if(gsh==='aplus') add('a','GTC2 A');
+    else if(gsh==='bplus') add('b','GTC2 B');
+  }
+  if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
+}
+
+function updateRiders(col){buildRiders(col,document.getElementById({old:'og',ren:'gg',new:'ng'}[col]).value,{old:'or_',ren:'gr',new:'nr'}[col]);calc();}
+function updateBillRiders(col){buildRiders(col==='bold'?'old':col==='bren'?'ren':'new',document.getElementById({bold:'bog',bren:'bgg',bnew:'bng'}[col]).value,{bold:'bor',bren:'bgr',bnew:'bnr'}[col]);calcBill();}
+
+function calcTillAge(startAge,tillAge,plan,era,rider,rt){
+  let tA=0,tC=0;
+  for(let age=startAge;age<=tillAge;age++){
+    const i=ix(age);
+    const mshl=era!=='b'?(MSHL[i]||0):0;
+    const awl=era!=='b'?(AWL[i]||0):0;
+    const g=plan==='none'?0:(gV(plan,era,i)||0);
+    let r=0;
+    if(rt==='gtc') r=gtcV(rider,era,i);
+    else if(rt==='gtc2') r=gtc2V(rider,i);
+    tA+=mshl+g+r;
+    tC+=Math.max(0,g-awl)+r;
+  }
+  return{tA,tC};
+}
+
+function renderPrem(id,mshl,gshVal,awl,rVal,rLbl,plan,age,tillAge,era,rider,rt,isOld){
+  const el=document.getElementById(id);
+  if(gshVal===null){el.innerHTML='<div class="na">Not available</div>';return null;}
+  const gc=Math.max(0,gshVal-awl),rp=rVal||0;
+  const tot=mshl+gshVal+rp,cash=gc+rp;
+  const showTill=tillAge!=='none'&&!isOld;
+  const ta=showTill?parseInt(tillAge):null;
+  const till=showTill?calcTillAge(age,ta,plan,era,rider,rt):{tA:0,tC:0};
+  let h='<table class="pt">';
+  h+=`<tr><td class="lb">MediShield Life</td><td class="vm">${S(mshl)}</td></tr>`;
+  h+=`<tr><td class="lb">${GN[plan]}</td><td class="vi">${S(gshVal)}</td></tr>`;
+  h+=`<tr><td class="lb">MediSave AWL</td><td class="vm">${S(awl)}</td></tr>`;
+  h+=`<tr><td class="lb">${GN[plan]} cash outlay</td><td class="vw">${S(gc)}</td></tr>`;
+  if(rp>0) h+=`<tr><td class="lb">${rLbl}</td><td>${S(rp)}</td></tr>`;
+  h+=`<tr class="sep"><td colspan="2"></td></tr>`;
+  h+=`<tr class="tot"><td>Total annual premium</td><td>${S(tot)}</td></tr>`;
+  h+=`<tr class="tot"><td>Total cash outlay</td><td class="vd">${S(cash)}</td></tr>`;
+  if(showTill){
+    h+=`<tr class="tot"><td>Total annual till age ${ta}</td><td>${S(till.tA)}</td></tr>`;
+    h+=`<tr class="tot"><td>Total cash outlay till age ${ta}</td><td class="vd">${S(till.tC)}</td></tr>`;
+  }
+  h+='</table>';
+  el.innerHTML=h;
+  return{tot,cash,gshVal,gc,rp,tA:till.tA,tC:till.tC};
+}
+
+function onDob(){
+  const age=anb(document.getElementById('dob').value);
+  document.getElementById('age-disp').innerHTML=age?`<span class="age-badge">Age next birthday: <strong>${age}</strong></span>`:'';
+  calc();
+}
+
+function calc(){
+  const age=anb(document.getElementById('dob').value);
+  if(!age){['om','gm','nm'].forEach(id=>document.getElementById(id).innerHTML='<div class="na">Enter date of birth above</div>');document.getElementById('diff-wrap').style.display='none';document.getElementById('pn').style.display='none';return;}
+  const i=ix(age),mshl=MSHL[i]||0,awl=AWL[i]||0,ta=document.getElementById('till-age').value;
+  const og=document.getElementById('og').value,or_=document.getElementById('or_').value;
+  const gg=document.getElementById('gg').value,gr=document.getElementById('gr').value;
+  const ng=document.getElementById('ng').value,nr=document.getElementById('nr').value;
+  const ogV2=og==='none'?0:gV(og,'b',i),ggV2=gg==='none'?0:gV(gg,'n',i),ngV2=ng==='none'?0:gV(ng,'n',i);
+  const oR=renderPrem('om',og==='none'?0:mshl,og==='none'?0:ogV2,awl,gtcV(or_,'b',i),GTCN[or_]||'',og,age,ta,'b',or_,'gtc',true);
+  const gR=renderPrem('gm',gg==='none'?0:mshl,gg==='none'?0:ggV2,awl,gtcV(gr,'n',i),GTCN[gr]||'',gg,age,ta,'n',gr,'gtc',false);
+  const nR=renderPrem('nm',ng==='none'?0:mshl,ng==='none'?0:ngV2,awl,gtc2V(nr,i),GTC2N[nr]||'',ng,age,ta,'n',nr,'gtc2',false);
+  document.getElementById('diff-wrap').style.display='block';
+  if(oR&&(gR||nR)){
+    let dh='';
+    if(gR&&oR.tot>0){
+      dh+=`<div class="drow"><span class="lb" style="font-weight:700;color:#3C3489">Current (Renewal) vs Before Nov 2025</span><span></span></div>`;
+      if(oR.gshVal&&gR.gshVal){const dg=gR.gshVal-oR.gshVal;dh+=`<div class="drow"><span class="lb" style="padding-left:10px">GSH change</span><span class="${dg>0?'up':'dn'}">${P(dg/oR.gshVal*100)} (${S(dg)})</span></div>`;}
+      const dA=gR.tot-oR.tot;dh+=`<div class="drow"><span class="lb" style="padding-left:10px">Total annual</span><span class="${dA>0?'up':'dn'}">${P(dA/oR.tot*100)} (${S(dA)})</span></div>`;
+      if(oR.cash>0){const dC=gR.cash-oR.cash;dh+=`<div class="drow"><span class="lb" style="padding-left:10px">Cash outlay</span><span class="${dC>0?'up':dC<0?'dn':''}">${P(dC/oR.cash*100)} (${S(dC)})</span></div>`;}
+      if(ta!=='none'&&gR.tA>0&&oR.tA>0){const dT=gR.tA-oR.tA;dh+=`<div class="drow"><span class="lb" style="padding-left:10px">Total annual till ${ta}</span><span class="${dT>0?'up':'dn'}">${S(dT)}</span></div>`;}
+      if(ta!=='none'&&gR.tC>0&&oR.tC>0){const dTC=gR.tC-oR.tC;dh+=`<div class="drow"><span class="lb" style="padding-left:10px">Total cash till ${ta}</span><span class="${dTC>0?'up':'dn'}">${S(dTC)}</span></div>`;}
+    }
+    if(nR&&gR&&gR.tot>0){
+      dh+=`<div class="drow" style="margin-top:6px"><span class="lb" style="font-weight:700;color:#185FA5">Current (New/Downgrade) vs Current (Renewal)</span><span></span></div>`;
+      if(gR.gshVal&&nR.gshVal){const dg=nR.gshVal-gR.gshVal;dh+=`<div class="drow"><span class="lb" style="padding-left:10px">GSH change</span><span class="${dg>0?'up':'dn'}">${P(dg/gR.gshVal*100)} (${S(dg)})</span></div>`;}
+      const dA=nR.tot-gR.tot;dh+=`<div class="drow"><span class="lb" style="padding-left:10px">Total annual</span><span class="${dA>0?'up':'dn'}">${P(dA/gR.tot*100)} (${S(dA)})</span></div>`;
+      if(gR.cash>0){const dC=nR.cash-gR.cash;dh+=`<div class="drow"><span class="lb" style="padding-left:10px">Cash outlay</span><span class="${dC>0?'up':dC<0?'dn':''}">${P(dC/gR.cash*100)} (${S(dC)})</span></div>`;}
+      if(ta!=='none'&&nR.tA>0&&gR.tA>0){const dT=nR.tA-gR.tA;dh+=`<div class="drow"><span class="lb" style="padding-left:10px">Total annual till ${ta}</span><span class="${dT>0?'up':'dn'}">${S(dT)}</span></div>`;}
+      if(ta!=='none'&&nR.tC>0&&gR.tC>0){const dTC=nR.tC-gR.tC;dh+=`<div class="drow"><span class="lb" style="padding-left:10px">Total cash till ${ta}</span><span class="${dTC>0?'up':'dn'}">${S(dTC)}</span></div>`;}
+    }
+    document.getElementById('db').innerHTML=dh||'<div class="na">Select plans to compare</div>';
+  } else document.getElementById('db').innerHTML='<div class="na">Select plans to compare</div>';
+  const pn=document.getElementById('pn');pn.style.display='block';
+  pn.textContent=`Age next birthday: ${age}. GSH cash outlay = GSH premium minus MediSave AWL (${S(awl)}). Rider premiums are cash only.${ta!=='none'?' Total till age '+ta+' sums each year\'s premium from age '+age+' to '+ta+'.':''} All rates incl. 9% GST.`;
+}
+
+function getPR(col,gsh,ht){
+  const ip=ht==='priv_panel'||ht==='priv_nonpanel_partnering'||ht==='priv_nonpartnering';
+  const ra=ht==='restructured_a';
+  if(col==='old'){if(ip&&(gsh==='aplus'||gsh==='bplus'))return 0.70;if(ra&&gsh==='bplus')return 0.70;if(ip&&gsh==='std')return 0.50;if(ra&&gsh==='std')return 0.80;}
+  if(col==='ren'||col==='new'){if(ip&&gsh==='aplus')return 0.35;if(ip&&gsh==='bplus')return 0.25;if(ra&&gsh==='bplus')return 0.70;if(ip&&gsh==='std')return 0.50;if(ra&&gsh==='std')return 0.80;}
+  return 1.0;
+}
+function getDed(col,gsh,ht){
+  const pp=ht==='priv_panel',pnp=ht==='priv_nonpanel_partnering'||ht==='priv_nonpartnering';
+  const ip=pp||pnp,ra=ht==='restructured_a',rb1=ht==='restructured_b1',rb2=ht==='restructured_b2',rc=ht==='restructured_c';
+  if(gsh==='pprime'&&col!=='old'){
+    if(pp) return 5000; if(pnp) return 6000;
+    if(ra) return 3500; if(rb1||rb2) return 2500; if(rc) return 2000;
+  }
+  if(['pplus','aplus','bplus'].includes(gsh)){
+    if(ip) return 3500; if(ra) return 3500; if(rb1||rb2) return 2500; if(rc) return 2000;
+  }
+  if(ip) return 2500; if(ra||rb1||rb2) return 2500; if(rc) return 1500;
+  return 0;
+}
+function getCo(col,gsh,ht){
+  if(gsh==='pprime'&&col!=='old'){if(ht==='priv_panel')return 0.10;if(ht==='priv_nonpanel_partnering'||ht==='priv_nonpartnering')return 0.40;}
+  return 0.10;
+}
+
+function billCalc(col,gsh,rider,ht,bill){
+  const pr=getPR(col,gsh,ht),ded=getDed(col,gsh,ht),co=getCo(col,gsh,ht);
+  const gap=bill*(1-pr),el=bill*pr,da=Math.min(ded,el),ad=Math.max(0,el-ded),cp=ad*co,gp=ad*(1-co);
+  const pp=ht==='priv_panel';
+  const pnp=ht==='priv_nonpanel_partnering'||ht==='priv_nonpartnering';
+  const ip=pp||pnp;
+  const isR=ht==='restructured_a'||ht==='restructured_b1'||ht==='restructured_b2'||ht==='restructured_c';
+  const isRAB=ht==='restructured_a'||ht==='restructured_b1'||ht==='restructured_b2';
+  let rD=0,rC=0;
+  if(rider!=='none'){
+    if(col==='old'||col==='ren'){
+      if(rider==='pprime'&&col==='ren'){
+        if(pp){rD=da*0.30;rC=cp*0.50;}
+        else if(pnp){rD=0;rC=0;}
+        else if(isR){rD=da*0.95;rC=cp*0.50;}
+      } else if(rider==='psig'){
+        if(pp||isR){rD=da*0.95;rC=cp*0.50;}
+        else if(pnp){rD=0;rC=cp*0.50;}
+      } else if(rider==='popt'){
+        if(ip){rD=0;rC=cp*0.50;}
+        else if(isR){rD=da*0.95;rC=cp*0.50;}
+      } else {
+        rD=da*0.95;rC=cp*0.50;
+      }
+    } else {
+      if(rider==='pprime'){
+        if(pp){rD=Math.max(0,da-3500);rC=cp*0.50;}
+        else if(isR){rD=da*0.95;rC=cp*0.50;}
+        else{rD=0;rC=0;}
+      }
+      else{rC=cp*0.50;}
+    }
+  }
+  const clientDedCo=(da-rD)+(cp-rC);
+  let capWarn=null,capAmt=null;
+  if((col==='old'||col==='ren')&&rider!=='none'){
+    if(isRAB&&clientDedCo>3000){capWarn='Loss limit: S$3,000 applies';capAmt=3000;}
+    else if(pp){
+      if((rider==='psig'||rider==='a'||rider==='b')&&clientDedCo>3000){capWarn='Loss limit: S$3,000 applies';capAmt=3000;}
+      if(rider==='popt'&&clientDedCo>6500){capWarn='Loss limit: S$6,500 applies';capAmt=6500;}
+    }
+  }
+  if(col==='new'&&rider!=='none'){
+    if(rider==='pprime'){
+      if((pp||isR)&&clientDedCo>6000){capWarn='Loss limit: S$6,000 applies';capAmt=6000;}
+    } else {
+      const clientCoIns=cp-rC;
+      if((pp||isR)&&clientCoIns>6000){capWarn='Loss limit: S$6,000 applies';capAmt=6000;}
+    }
+  }
+  const isExcessDed=col==='new'&&rider==='pprime'&&pp;
+  const isDed30=col==='ren'&&rider==='pprime'&&pp;
+  const oop=gap+da+cp-rD-rC;
+  let netOop=null;
+  if(capAmt!==null){
+    if(col==='new'&&rider!=='pprime'){
+      netOop=gap+da+capAmt;
+    } else if(col==='new'&&rider==='pprime'&&pp){
+      netOop=gap+capAmt;
+    } else if(col==='new'&&rider==='pprime'&&isR){
+      netOop=gap+capAmt;
+    } else {
+      netOop=gap+capAmt;
+    }
+  }
+  return{bill,gap,el,da,ad,cp,gp,pr,co,rD,rC,oop,capWarn,netOop,isExcessDed,isDed30};
+}
+
+function renderBill(id,r,gsh,rLbl,rider){
+  let h='';
+  h+=`<div class="bill-row"><span class="lb">Hospital bill</span><span>${S(r.bill)}</span></div>`;
+  if(r.pr<1){
+    h+=`<div class="bill-row"><span class="lb">GSH eligible (${Math.round(r.pr*100)}%)</span><span>${S(r.el)}</span></div>`;
+    h+=`<div class="bill-row"><span class="lb">Not covered by GSH (${Math.round((1-r.pr)*100)}%)</span><span class="vd">${S(r.gap)}</span></div>`;
+  }
+  h+=`<div class="bill-row"><span class="lb">Deductible</span><span style="color:#BA7517">${S(r.da)}</span></div>`;
+  h+=`<div class="bill-row"><span class="lb">Co-insurance (${Math.round(r.co*100)}%)</span><span style="color:#BA7517">${S(r.cp)}</span></div>`;
+  h+=`<div class="bill-row"><span class="lb">${GN[gsh]} pays</span><span class="vs">${S(r.gp)}</span></div>`;
+  if(rider!=='none'){
+    const dedLbl=r.isExcessDed?'Deductible in excess of S$3,500':(r.isDed30?'Deductible (30%)':(r.rD>0?'Deductible (95%)':'Deductible (N/A)'));
+    const dedCls=r.rD>0?'vs':'vm';
+    h+=`<div class="bill-row"><span class="lb">${rLbl}: ${dedLbl}</span><span class="${dedCls}">${S(r.rD)}</span></div>`;
+    const coLbl=r.rC>0?'Co-ins (50%)':'Co-ins (N/A)';
+    const coCls=r.rC>0?'vs':'vm';
+    h+=`<div class="bill-row"><span class="lb">${rLbl}: ${coLbl}</span><span class="${coCls}">${S(r.rC)}</span></div>`;
+  }
+  h+=`<div class="bill-row tot"><span class="lb">Total out-of-pocket</span><span class="vd" style="font-weight:700">${S(r.oop)}</span></div>`;
+  if(r.capWarn){
+    h+=`<div class="cap-warn">${r.capWarn}</div>`;
+    const displayNetOop=r.netOop!==null?r.netOop:r.oop;
+    h+=`<div class="bill-row tot"><span class="lb">Net out-of-pocket (after loss limit)</span><span class="vd" style="font-weight:700">${S(displayNetOop)}</span></div>`;
+  }
+  document.getElementById(id).innerHTML=h;
+  return r.oop;
+}
+
+function calcBill(){
+  const bill=parseFloat(document.getElementById('bv').value)||0;
+  const ht=document.getElementById('bh').value;
+  const bog=document.getElementById('bog').value,bor=document.getElementById('bor').value;
+  const bgg=document.getElementById('bgg').value,bgr=document.getElementById('bgr').value;
+  const bng=document.getElementById('bng').value,bnr=document.getElementById('bnr').value;
+  if(!bill){['bo','bgt','bn'].forEach(id=>document.getElementById(id).innerHTML='<div class="na">Enter bill amount</div>');document.getElementById('bnt').style.display='none';return;}
+  const rO=billCalc('old',bog,bor,ht,bill);
+  const rG=billCalc('ren',bgg,bgr,ht,bill);
+  const rN=billCalc('new',bng,bnr,ht,bill);
+  renderBill('bo',rO,bog,GTCN[bor]||'',bor);
+  renderBill('bgt',rG,bgg,GTCN[bgr]||'',bgr);
+  renderBill('bn',rN,bng,GTC2N[bnr]||'',bnr);
+  const dG=rG.oop-rO.oop,dN=rN.oop-rO.oop;
+  const bnt=document.getElementById('bnt');bnt.style.display='block';
+  bnt.textContent=`Out-of-pocket includes uncovered pro-ration gap. Before Nov 2025 & Current Renewal (all GTC): 95% ded + 50% co-ins. GTC P Prime Partnering MI/Panel: 30% ded + 50% co-ins. GTC2: 50% co-ins only. GTC2 P Prime Partnering MI/Panel: covers excess deductible above S$3,500. vs Before Nov 2025 — Renewal: ${dG>=0?'+':''}${S(dG)} | New/Downgrade: ${dN>=0?'+':''}${S(dN)}.`;
+}
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',i===(t==='prem'?0:1)));
+  document.getElementById('sec-prem').classList.toggle('active',t==='prem');
+  document.getElementById('sec-bill').classList.toggle('active',t==='bill');
+}
+
+buildRiders('old','pplus','or_');buildRiders('ren','pplus','gr');buildRiders('new','pplus','nr');
+buildRiders('old','pplus','bor');buildRiders('ren','pplus','bgr');buildRiders('new','pplus','bnr');
+</script>
+</body>
+</html>
